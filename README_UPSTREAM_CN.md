@@ -12,7 +12,7 @@
 [![Percentage of issues still open](http://isitmaintained.com/badge/open/alibaba/arthas.svg)](http://isitmaintained.com/project/alibaba/arthas "Percentage of issues still open")
 
 
-English version goes [here](README.md).
+English version goes [here](README_UPSTREAM.md).
 
 `Arthas` 是Alibaba开源的Java诊断工具，深受开发者喜爱。
 

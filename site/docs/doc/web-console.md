@@ -1,5 +1,27 @@
 # Web Console
 
+## 桌面进程中控
+
+使用自包含的 `arthas-ui.jar` 时，可以不传 PID 启动桌面进程中控：
+
+```bash
+java -jar arthas-ui.jar
+```
+
+也可以显式指定 `--hub`：
+
+```bash
+java -jar arthas-ui.jar --hub
+```
+
+中控会显示当前机器上的 Java 进程及 PID。点击“连接并打开 UI”后，程序会自动附加目标进程，复用已有的 Arthas 端口，或为不同进程分配空闲端口，然后打开该进程对应的 Arthas UI。点击“刷新进程”可以重新扫描进程列表。
+
+## 语言切换
+
+Web 控制台默认使用中文，可在页面右上角切换中文和 English。选择会保存在浏览器本地存储中，刷新页面后继续生效。
+
+界面文案采用面向开发者的自然表达：操作说明和提示会翻译，`class`、`ClassLoader`、`JVM`、`GC` 等术语以及 `watch`、`trace`、`jad` 等命令名保持原样。
+
 ## 通过浏览器连接 arthas
 
 Arthas 目前支持 Web Console，用户在 attach 成功之后，可以直接访问：[http://127.0.0.1:8563/](http://127.0.0.1:8563/)。

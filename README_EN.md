@@ -1,1 +1,1 @@
-English README has been moved [here](README.md).
+English overview and quick start are available in [README.md](README.md#english-overview).
