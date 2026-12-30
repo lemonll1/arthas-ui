@@ -106,6 +106,15 @@
     </build>
 
     <dependencies>
+        <!-- Build the web UI before packaging its static files into the shaded core jar. -->
+        <dependency>
+            <groupId>com.taobao.arthas</groupId>
+            <artifactId>web-ui</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>com.taobao.arthas</groupId>
             <artifactId>arthas-model</artifactId>

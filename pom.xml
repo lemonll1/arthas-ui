@@ -66,6 +66,7 @@
         <module>client</module>
         <module>memorycompiler</module>
         <module>boot</module>
+        <module>ui-bundle</module>
         <module>arthas-agent-attach</module>
         <module>arthas-spring-boot-starter</module>
         <module>testcase</module>

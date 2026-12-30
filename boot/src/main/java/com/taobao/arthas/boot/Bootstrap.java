@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.security.CodeSource;
@@ -46,6 +48,10 @@ import com.taobao.middleware.cli.annotations.Summary;
 @Summary("Bootstrap Arthas")
 @Description("NOTE: Arthas 4 supports JDK 8+. If you need to diagnose applications running on JDK 6/7, you can use Arthas 3.\n\n"
                 +"EXAMPLES:\n" + "  java -jar arthas-boot.jar <pid>\n"
+                + "  java -jar arthas-ui.jar\n"
+                + "  java -jar arthas-ui.jar <pid>\n"
+                + "  java -jar arthas-ui.jar <pid> --no-browser\n"
+                + "  java -jar arthas-ui.jar --hub\n"
                 + "  java -jar arthas-boot.jar --telnet-port 9999 --http-port -1\n"
                 + "  java -jar arthas-boot.jar --username admin --password <password>\n"
                 + "  java -jar arthas-boot.jar --tunnel-server 'ws://192.168.10.11:7777/ws' --app-name demoapp\n"
@@ -68,6 +74,8 @@ public class Bootstrap {
     private static File ARTHAS_LIB_DIR;
 
     private boolean help = false;
+
+    private boolean hub = false;
 
     private long pid = -1;
     private String targetIp;
@@ -109,6 +117,12 @@ public class Bootstrap {
     private String repoMirror;
 
     private boolean attachOnly = false;
+
+    private boolean ui = false;
+
+    private boolean noBrowser = false;
+
+    private boolean terminal = false;
 
     private String command;
     private String batchFile;
@@ -169,6 +183,12 @@ public class Bootstrap {
         this.help = help;
     }
 
+    @Option(longName = "hub", flag = true)
+    @Description("Open the local Java process launcher")
+    public void setHub(boolean hub) {
+        this.hub = hub;
+    }
+
     @Option(longName = "target-ip")
     @Description("The target jvm listen ip, default 127.0.0.1")
     public void setTargetIp(String targetIp) {
@@ -221,6 +241,24 @@ public class Bootstrap {
     @Description("Attach target process only, do not connect")
     public void setAttachOnly(boolean attachOnly) {
         this.attachOnly = attachOnly;
+    }
+
+    @Option(longName = "ui", flag = true)
+    @Description("Open the Arthas Web UI after attach")
+    public void setUi(boolean ui) {
+        this.ui = ui;
+    }
+
+    @Option(longName = "no-browser", flag = true)
+    @Description("Print the Web UI URL without opening a browser")
+    public void setNoBrowser(boolean noBrowser) {
+        this.noBrowser = noBrowser;
+    }
+
+    @Option(longName = "terminal", flag = true)
+    @Description("Use the interactive terminal instead of the bundled Web UI")
+    public void setTerminal(boolean terminal) {
+        this.terminal = terminal;
     }
 
     @Option(shortName = "c", longName = "command")
@@ -351,6 +389,17 @@ public class Bootstrap {
             System.exit(0);
         }
 
+        if (bootstrap.isHub() || ProcessHub.shouldOpenHub(args.length, EmbeddedBundle.hasEmbeddedBundle(),
+                        ProcessHub.isDesktopSupported())) {
+            if (ProcessHub.open()) {
+                return;
+            }
+            if (bootstrap.isHub()) {
+                AnsiLog.error("Can not open the Arthas UI process launcher. A graphical desktop is required.");
+                System.exit(1);
+            }
+        }
+
         if (bootstrap.getRepoMirror() == null || bootstrap.getRepoMirror().trim().isEmpty()) {
             bootstrap.setRepoMirror("center");
             // if timezone is +0800, default repo mirror is aliyun
@@ -409,6 +458,7 @@ public class Bootstrap {
 
         // find arthas home
         File arthasHomeDir = null;
+        boolean usingEmbeddedBundle = false;
         if (bootstrap.getArthasHome() != null) {
             verifyArthasHome(bootstrap.getArthasHome());
             arthasHomeDir = new File(bootstrap.getArthasHome());
@@ -424,6 +474,17 @@ public class Bootstrap {
             }
             verifyArthasHome(specialVersionDir.getAbsolutePath());
             arthasHomeDir = specialVersionDir;
+        }
+
+        if (arthasHomeDir == null) {
+            try {
+                arthasHomeDir = EmbeddedBundle.materialize(ARTHAS_LIB_DIR);
+                usingEmbeddedBundle = arthasHomeDir != null;
+            } catch (IOException e) {
+                AnsiLog.error("Failed to extract embedded Arthas runtime: {}", e.getMessage());
+                AnsiLog.error(e);
+                System.exit(1);
+            }
         }
 
         // Try set the directory where arthas-boot.jar is located to arthas home
@@ -503,11 +564,14 @@ public class Bootstrap {
 
         AnsiLog.info("arthas home: " + arthasHomeDir);
 
-        if (telnetPortPid > 0 && pid == telnetPortPid) {
-            AnsiLog.info("The target process already listen port {}, skip attach.", bootstrap.getTelnetPortOrDefault());
+        if ((telnetPortPid > 0 && pid == telnetPortPid) || (httpPortPid > 0 && pid == httpPortPid)) {
+            AnsiLog.info("The target process already listens on the configured Arthas port, skip attach.");
         } else {
             //double check telnet port and pid before attach
-            telnetPortPid = findProcessByTelnetClient(arthasHomeDir.getAbsolutePath(), bootstrap.getTelnetPortOrDefault());
+            if (bootstrap.getTelnetPortOrDefault() > 0) {
+                telnetPortPid = findProcessByTelnetClient(arthasHomeDir.getAbsolutePath(),
+                                bootstrap.getTelnetPortOrDefault());
+            }
             checkTelnetPortPid(bootstrap, telnetPortPid, pid);
             if (telnetPortPid > 0 && pid == telnetPortPid) {
                 AnsiLog.info("The target process already listen port {}, skip attach.", bootstrap.getTelnetPortOrDefault());
@@ -588,6 +652,13 @@ public class Bootstrap {
         }
 
         if (bootstrap.isAttachOnly()) {
+            System.exit(0);
+        }
+
+        boolean uiMode = bootstrap.isUi() || (usingEmbeddedBundle && !bootstrap.isTerminal()
+                        && bootstrap.getHttpPortOrDefault() > 0);
+        if (uiMode && bootstrap.getCommand() == null && bootstrap.getBatchFile() == null) {
+            bootstrap.openWebUi();
             System.exit(0);
         }
 
@@ -767,6 +838,95 @@ public class Bootstrap {
         return UsageRender.render(usageStringBuilder.toString());
     }
 
+    private void openWebUi() {
+        int port = getHttpPortOrDefault();
+        if (port <= 0) {
+            AnsiLog.error("Web UI mode requires an HTTP port greater than 0, current value: {}", port);
+            System.exit(1);
+        }
+
+        String host = browserHost(getTargetIpOrDefault());
+        String url = buildUiUrl(host, port);
+        AnsiLog.info("Arthas UI: {}", url);
+        if (!waitForTcp(host, port, 15000L)) {
+            AnsiLog.warn("Arthas HTTP server did not become reachable within 15 seconds");
+        }
+
+        if (!noBrowser && !openBrowser(url)) {
+            AnsiLog.info("Could not open a browser automatically. Open the URL above manually.");
+        }
+    }
+
+    private static String browserHost(String host) {
+        if (host == null || host.trim().isEmpty()) {
+            return DEFAULT_TARGET_IP;
+        }
+        String value = host.trim();
+        if ("0.0.0.0".equals(value)) {
+            return DEFAULT_TARGET_IP;
+        }
+        if ("::".equals(value) || "0:0:0:0:0:0:0:0".equals(value)) {
+            return "::1";
+        }
+        return value;
+    }
+
+    static String buildUiUrl(String host, int port) {
+        String browserHost = browserHost(host);
+        if (browserHost.indexOf(':') >= 0 && !browserHost.startsWith("[")) {
+            browserHost = "[" + browserHost + "]";
+        }
+        return "http://" + browserHost + ":" + port + "/ui/";
+    }
+
+    private static boolean waitForTcp(String host, int port, long timeoutMillis) {
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+        while (System.nanoTime() < deadline) {
+            Socket socket = new Socket();
+            try {
+                socket.connect(new InetSocketAddress(host, port), 500);
+                return true;
+            } catch (IOException e) {
+                try {
+                    Thread.sleep(200L);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            } finally {
+                try {
+                    socket.close();
+                } catch (IOException ignored) {
+                    // Nothing else to close for an unconnected socket.
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean openBrowser(String url) {
+        String osName = System.getProperty("os.name", "").toLowerCase();
+        List<String> command = new ArrayList<String>();
+        if (osName.contains("win")) {
+            command.add("rundll32");
+            command.add("url.dll,FileProtocolHandler");
+            command.add(url);
+        } else if (osName.contains("mac")) {
+            command.add("open");
+            command.add(url);
+        } else {
+            command.add("xdg-open");
+            command.add(url);
+        }
+        try {
+            new ProcessBuilder(command).redirectErrorStream(true).start();
+            return true;
+        } catch (IOException e) {
+            AnsiLog.debug("Unable to open browser with {}: {}", command.get(0), e.toString());
+            return false;
+        }
+    }
+
     public String getArthasHome() {
         return arthasHome;
     }
@@ -827,12 +987,28 @@ public class Bootstrap {
         return attachOnly;
     }
 
+    public boolean isUi() {
+        return ui;
+    }
+
+    public boolean isNoBrowser() {
+        return noBrowser;
+    }
+
+    public boolean isTerminal() {
+        return terminal;
+    }
+
     public long getPid() {
         return pid;
     }
 
     public boolean isHelp() {
         return help;
+    }
+
+    public boolean isHub() {
+        return hub;
     }
 
     public Long getSessionTimeout() {

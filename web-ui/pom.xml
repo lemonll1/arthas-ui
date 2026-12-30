@@ -23,6 +23,7 @@
         <node.download.url>https://npmmirror.com/mirrors/node/</node.download.url>
         <node.version>v16.16.0</node.version>
         <yarn.version>v1.22.19</yarn.version>
+        <web.ui.frontend.skip>false</web.ui.frontend.skip>
     </properties>
 
     <build>
@@ -89,6 +90,7 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <skip>${web.ui.frontend.skip}</skip>
                     <nodeVersion>${node.version}</nodeVersion>
                     <yarnVersion>${yarn.version}</yarnVersion>
 

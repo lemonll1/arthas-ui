@@ -51,15 +51,20 @@ public class ProcessUtils {
      */
     public static final int STATUS_EXEC_ERROR = 101;
 
-    @SuppressWarnings("resource")
-    public static long select(boolean v, long telnetPortPid, String select) throws InputMismatchException {
-        Map<Long, String> processMap = listProcessByJps(v);
+    public static Map<Long, String> listJavaProcesses(boolean verbose) {
+        Map<Long, String> processMap = listProcessByJps(verbose);
         if (processMap.isEmpty()) {
             processMap = listProcessByJcmd();
-            if (processMap.isEmpty()) {
-                AnsiLog.error("Cannot find java process. Try to run `jps` or `jcmd` commands to list the instrumented Java HotSpot VMs on the target system.");
-                return -1;
-            }
+        }
+        return processMap;
+    }
+
+    @SuppressWarnings("resource")
+    public static long select(boolean v, long telnetPortPid, String select) throws InputMismatchException {
+        Map<Long, String> processMap = listJavaProcesses(v);
+        if (processMap.isEmpty()) {
+            AnsiLog.error("Cannot find java process. Try to run `jps` or `jcmd` commands to list the instrumented Java HotSpot VMs on the target system.");
+            return -1;
         }
         // Put the port that is already listening at the first
         if (telnetPortPid > 0 && processMap.containsKey(telnetPortPid)) {
@@ -273,6 +278,16 @@ public class ProcessUtils {
             FOUND_JAVA_HOME = javaHome;
         }
         return FOUND_JAVA_HOME;
+    }
+
+    public static String findJavaExecutable() {
+        String javaHome = findJavaHome();
+        File javaPath = findJava(javaHome);
+        if (javaPath == null) {
+            throw new IllegalArgumentException(
+                            "Can not find java/java.exe executable file under java home: " + javaHome);
+        }
+        return javaPath.getAbsolutePath();
     }
 
     public static void startArthasCore(long targetPid, List<String> attachArgs) {
