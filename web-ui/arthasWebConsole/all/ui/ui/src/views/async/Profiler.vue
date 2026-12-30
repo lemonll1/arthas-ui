@@ -12,6 +12,7 @@ import { publicStore } from '@/stores/public';
 import TodoList from '@/components/input/TodoList.vue';
 import { fetchStore } from '@/stores/fetch';
 import { interpret } from 'xstate';
+import { t } from '@/i18n';
 const fetchM = useInterpret(permachine)
 const publicS = publicStore()
 const fetchS = fetchStore()
@@ -201,18 +202,18 @@ onBeforeUnmount(() => {
 <template>
   <template v-if="support">
     <div class="flex py-2 border-b-2  border-gray-300">
-      <h3 class="text-lg w-40">status: </h3>
+      <h3 class="text-lg w-40">{{ t('profiler.status') }}</h3>
       <div class="mx-2">
         <div>{{profilerStatus.message}}</div>
-        <div v-if="profilerStatus.is">{{samples}} samples</div>
+        <div v-if="profilerStatus.is">{{ t('profiler.samples', { count: samples }) }}</div>
       </div>
 
     </div>
     <div class="flex border-b-2  border-gray-300 items-center py-2" v-if="!profilerStatus.is">
-      <h3 class="text-lg w-40">How to start: </h3>
+      <h3 class="text-lg w-40">{{ t('profiler.howToStart') }}</h3>
       <Listbox v-model="selectEvent">
         <div class=" relative mx-2">
-          <ListboxButton class="btn btn-sm btn-outline"> even:
+          <ListboxButton class="btn btn-sm btn-outline"> {{ t('profiler.event') }}
             <span class="normal-case">{{ selectEvent}}</span>
           </ListboxButton>
           <ListboxOptions
@@ -231,33 +232,33 @@ onBeforeUnmount(() => {
       </Listbox>
       <div class="btn-group mr-2">
         <button class="btn btn-sm btn-outline" @click.prevent="handleduration.decrease">-</button>
-        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="changeDuration">duration :{{duration}}</button>
+        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="changeDuration">{{ t('profiler.duration') }}{{duration}}</button>
         <button class="btn btn-sm btn-outline" @click.prevent="handleduration.increase">+</button>
       </div>
       <div class="btn-group mr-2">
         <button class="btn btn-sm btn-outline" @click.prevent="handleFramebuf.decrease">-</button>
-        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="changeFramebuf">framebuf :{{framebuf}}</button>
+        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="changeFramebuf">{{ t('profiler.framebuf') }}{{framebuf}}</button>
         <button class="btn btn-sm btn-outline" @click.prevent="handleFramebuf.increase">+</button>
       </div>
-      <button class="btn btn-sm btn-outline mr-2" @click="changeFile">file :<span
+      <button class="btn btn-sm btn-outline mr-2" @click="changeFile">{{ t('profiler.file') }}<span
           class="normal-case">{{fileformat}}</span></button>
-      <TodoList title="include" :val-set="includesVal" class=" mr-2"></TodoList>
-      <TodoList title="exclude" :val-set="excludesVal" class="mr-2"></TodoList>
-      <button class="btn btn-primary btn-sm btn-outline" @click="startSubmit">start</button>
+      <TodoList :title="t('profiler.include')" :val-set="includesVal" class=" mr-2"></TodoList>
+      <TodoList :title="t('profiler.exclude')" :val-set="excludesVal" class="mr-2"></TodoList>
+      <button class="btn btn-primary btn-sm btn-outline" @click="startSubmit">{{ t('profiler.start') }}</button>
     </div>
     <div class="flex items-center border-b-2 border-gray-300 py-2">
-      <h3 class="text-lg w-40">Resume or stop: </h3>
+      <h3 class="text-lg w-40">{{ t('profiler.resumeOrStop') }}</h3>
       <button class="btn btn-primary btn-sm btn-outline mx-2" @click="resumeProfiler"
-        v-if="!profilerStatus.is">resume</button>
-      <button class="btn btn-primary btn-sm btn-outline" @click="stopProfiler" v-if="profilerStatus.is">stop</button>
+        v-if="!profilerStatus.is">{{ t('profiler.resume') }}</button>
+      <button class="btn btn-primary btn-sm btn-outline" @click="stopProfiler" v-if="profilerStatus.is">{{ t('profiler.stop') }}</button>
     </div>
     <div class="flex items-center py-2">
-      <h3 class="text-lg w-40">output file path: </h3>
+      <h3 class="text-lg w-40">{{ t('profiler.outputPath') }}</h3>
       <div class=" ml-2" v-if="outputPath.trim() !== ''">{{ outputPath }}</div>
-      <button class="btn btn-primary btn-sm btn-outline ml-2" @click="toOutputDir">go to the output direction</button>
+      <button class="btn btn-primary btn-sm btn-outline ml-2" @click="toOutputDir">{{ t('profiler.openOutput') }}</button>
     </div>
   </template>
   <div v-else>
-    Your system is not supported!
+    {{ t('profiler.unsupported') }}
   </div>
 </template>

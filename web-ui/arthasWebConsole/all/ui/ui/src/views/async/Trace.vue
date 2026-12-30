@@ -8,6 +8,7 @@ import { onBeforeMount, onBeforeUnmount, reactive, ref } from 'vue';
 import Tree from '@/components/show/Tree.vue';
 import Enhancer from '@/components/show/Enhancer.vue';
 import { publicStore } from '@/stores/public';
+import { t } from '@/i18n';
 const pollingM = useMachine(machine)
 const fetchS = fetchStore()
 const { pullResultsLoop, getCommonResEffect } = fetchS
@@ -127,10 +128,10 @@ const submit = (data: { classItem: Item, methodItem: Item, conditon: string, cou
     <template #others>
 
       <label class="label cursor-pointer btn-sm ml-2">
-          <span class="label-text uppercase font-bold mr-1">skip JDK Method</span>
+          <span class="label-text uppercase font-bold mr-1">{{ t('trace.skipJdkMethod') }}</span>
           <input v-model="enabled" type="checkbox" class="toggle"/>
         </label>
-      <button class="btn btn-outline btn-sm ml-2" @click="setExclude">exclude: {{excludeClass}}</button>
+      <button class="btn btn-outline btn-sm ml-2" @click="setExclude">{{ t('trace.exclude') }} {{excludeClass}}</button>
     </template>
   </MethodInput>
   <template v-if="pollResults.length > 0 || enhancer">

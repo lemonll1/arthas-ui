@@ -10,6 +10,7 @@ import Enhancer from '@/components/show/Enhancer.vue';
 import { publicStore } from '@/stores/public';
 import LineVue from '@/components/charts/Line.vue';
 import { LineChartOption } from '@/echart';
+import { t } from '@/i18n';
 
 // type EChartsOption = echarts.ComposeOption<
 //   TitleComponentOption | ToolboxComponentOption | TooltipComponentOption | GridComponentOption | LegendComponentOption | DataZoomComponentOption | BarSeriesOption | LineSeriesOption
@@ -220,7 +221,7 @@ const searchTt = () => {
       if (result.timeFragmentList.length === 0) {
         publicStore().$patch({
           isErr: true,
-          ErrMessage: "not found"
+          ErrMessage: t("tt.notFound")
         })
         return
       }
@@ -240,26 +241,26 @@ const searchTt = () => {
   </MethodInput>
   <div class="divider"></div>
   <div class="flex items-center justify-between">
-    <div class="mr-2">searching records</div>
+    <div class="mr-2">{{ t('tt.searchingRecords') }}</div>
     <div
       class="flex-1 overflow-hidden rounded-lg bg-white text-left border focus-within:outline outline-2 hover:shadow-md transition">
       <input type="text" v-model="inputVal"
         class="w-full border-none py-2 pl-3 pr-10 h-full text-gray-900  focus:outline-none">
     </div>
-    <button @click="searchTt" class="mx-2 btn btn-primary btn-sm btn-outline">search</button>
+    <button @click="searchTt" class="mx-2 btn btn-primary btn-sm btn-outline">{{ t('common.search') }}</button>
   </div>
   <div class="flex justify-end">
     <button class="btn btn-primary btn-sm btn-outline my-4 mr-2" @click="alltt">
-      all records
+      {{ t('tt.allRecords') }}
     </button>
   </div>
   <div class="pointer-events-auto">
     <LineVue :option="chartOption" class="w-full h-64 mb-4"></LineVue>
     <div class="text-gray-500">
-      <CmdResMenu title="invoked result" :map="trigerRes" v-if="trigerRes.size > 0">
+      <CmdResMenu :title="t('tt.invokedResult')" :map="trigerRes" v-if="trigerRes.size > 0">
         <template #headerAside>
           <div class="flex mt-2 justify-end mr-1">
-            <button @click="reTrigger(cacheIdx)" class="btn btn-primary btn-outline btn-xs p-1">invoke</button>
+            <button @click="reTrigger(cacheIdx)" class="btn btn-primary btn-outline btn-xs p-1">{{ t('tt.invoke') }}</button>
           </div>
         </template>
       </CmdResMenu>
@@ -277,7 +278,7 @@ const searchTt = () => {
         <tbody class="">
           <tr v-for="(map, i) in tableResults" :key="i">
             <th class="">
-              <button class="btn btn-primary btn-sm btn-outline" @click="reTrigger(map.get('index')!)">invoke</button>
+              <button class="btn btn-primary btn-sm btn-outline" @click="reTrigger(map.get('index')!)">{{ t('tt.invoke') }}</button>
             </th>
             <td class="" v-for="(key, j) in keyList" :key="j">
               <div class="flex flex-col" v-if="key == 'params'">

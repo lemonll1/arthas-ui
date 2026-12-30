@@ -5,6 +5,7 @@ import { onBeforeMount, onUnmounted, reactive, watchEffect } from 'vue';
 import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import { publicStore } from '@/stores/public';
 import { fetchStore } from '@/stores/fetch';
+import { t } from '@/i18n';
 const fetchM = useMachine(machine)
 const { getPollingLoop } = fetchStore()
 const { getCommonResEffect } = publicStore()
@@ -47,7 +48,7 @@ getCommonResEffect(fetchM, body => {
 </script>
 
 <template>
-  <CmdResMenu title="memory" :map="map" class="w-full" />
+  <CmdResMenu :title="t('memory.result')" :map="map" class="w-full" />
 </template>
 
 <style scoped>

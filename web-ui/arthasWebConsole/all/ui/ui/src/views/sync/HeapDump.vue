@@ -4,6 +4,7 @@ import { publicStore } from '@/stores/public';
 import { useMachine } from '@xstate/vue';
 import { onBeforeMount, reactive, ref } from 'vue';
 import CmdResMenu from '@/components/show/CmdResMenu.vue';
+import { t } from '@/i18n';
 
 const { getCommonResEffect } = publicStore()
 const fetchM = useMachine(machine)
@@ -34,7 +35,7 @@ const submitCommand = (e: Event) => {
 
 <template>
   <form class="mb-4 flex items-center justify-between">
-    <label class="flex flex-1 items-center"> path
+    <label class="flex flex-1 items-center"> {{ t('heapdump.path') }}
       <div class="flex-1
         overflow-hidden rounded-lg bg-white text-left border 
         focus-within:outline
@@ -47,15 +48,15 @@ const submitCommand = (e: Event) => {
       </div>
 
       <label class="label cursor-pointer btn-sm mr-2">
-        <span class="label-text uppercase font-bold mr-1">only live object</span>
+        <span class="label-text uppercase font-bold mr-1">{{ t('heapdump.onlyLive') }}</span>
         <input v-model="enabled" type="checkbox" class="toggle" />
       </label>
     </label>
 
     <button @click.prevent="submitCommand"
-      class="btn btn-primary btn-sm btn-outline transition-all truncate p-2">dump</button>
+      class="btn btn-primary btn-sm btn-outline transition-all truncate p-2">{{ t('heapdump.run') }}</button>
   </form>
-  <CmdResMenu title="dumpRes" open :map="map" v-if="map.size > 0" class="mt-4"></CmdResMenu>
+  <CmdResMenu :title="t('heapdump.result')" open :map="map" v-if="map.size > 0" class="mt-4"></CmdResMenu>
 </template>
 
 <style scoped>

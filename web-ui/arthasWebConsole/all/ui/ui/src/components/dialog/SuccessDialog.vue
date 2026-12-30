@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { publicStore } from '@/stores/public'
+import { t } from '@/i18n'
 import {
   Dialog,
   DialogPanel,
@@ -40,7 +41,7 @@ function setIsOpen(value: boolean) {
             </DialogDescription>
 
             <button @click="setIsOpen(false)"
-              class="btn btn-primary rounded-xl">OK</button>
+              class="btn btn-primary rounded-xl">{{ t('common.ok') }}</button>
           </DialogPanel>
         </TransitionChild>
       </div>

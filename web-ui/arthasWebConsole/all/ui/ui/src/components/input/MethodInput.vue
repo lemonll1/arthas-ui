@@ -5,6 +5,7 @@ import { publicStore } from '@/stores/public';
 import { ref } from 'vue';
 import { interpret } from 'xstate';
 import AutoComplete from './AutoComplete.vue';
+import { t } from '@/i18n';
 const { label = "className", ncondition = false, nexpress = false, ncount = false } = defineProps<{
   label?: string,
   nexpress?: boolean,
@@ -92,16 +93,16 @@ const filterfn = (_: any, item: Item) => true
 <template>
   <AutoComplete :label="label" :option-items="optionClass" :input-fn="changeClass" :filter-fn="filterfn"
     v-slot="slotClass">
-    <AutoComplete label="method" :option-items="optionMethod"
+    <AutoComplete :label="t('input.method')" :option-items="optionMethod"
       :input-fn="(value: string) => changeMethod(slotClass.selectItem.value as string, value)" :filter-fn="filterfn"
       v-slot="slotMethod">
       <button v-if="nexpress" class="btn btn-sm btn-outline ml-2"
-        @click.prevent="setExpress">express: <span class="normal-case">{{express}}</span></button>
+        @click.prevent="setExpress">{{ t('input.expression') }}: <span class="normal-case">{{express}}</span></button>
       <button v-if="ncondition" class="btn btn-sm btn-outline ml-2"
-        @click.prevent="setConditon">condition: <span class="normal-case">{{conditon}}</span></button>
+        @click.prevent="setConditon">{{ t('input.condition') }}: <span class="normal-case">{{conditon}}</span></button>
       <div class="btn-group ml-2" v-if="ncount">
         <button class="btn btn-sm btn-outline" @click.prevent="decrease">-</button>
-        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="setCount">count:{{autoStop}}</button>
+        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="setCount">{{ t('input.count') }}:{{autoStop}}</button>
         <button class="btn btn-sm btn-outline" @click.prevent="increase">+</button>
       </div>
 
@@ -112,7 +113,7 @@ const filterfn = (_: any, item: Item) => true
       conditon,
       express,
       count:autoStop
-      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">submit</button>
+      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">{{ t('common.submit') }}</button>
     </AutoComplete>
 
   </AutoComplete>

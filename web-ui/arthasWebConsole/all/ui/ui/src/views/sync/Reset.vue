@@ -8,6 +8,7 @@ import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import { fetchStore } from '@/stores/fetch';
 import { interpret } from 'xstate';
 import permachine from '@/machines/perRequestMachine';
+import { t } from '@/i18n';
 const fetchS = fetchStore()
 const res = reactive(new Map())
 
@@ -28,5 +29,5 @@ const resetClass = (data: { classItem: Item }) => {
 
 <template>
   <ClassInput :submit-f="resetClass"></ClassInput>
-  <CmdResMenu title="reset affect" open :map="res" v-if="res.size > 0"></CmdResMenu>
+  <CmdResMenu :title="t('reset.result')" open :map="res" v-if="res.size > 0"></CmdResMenu>
 </template>

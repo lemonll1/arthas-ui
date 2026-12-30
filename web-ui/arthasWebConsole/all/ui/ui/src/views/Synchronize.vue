@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import SelectCmd from '@/components/routeTo/SelectCmd.vue';
-const routes: { cmd: string, url: string }[] = [
+import { computed } from 'vue';
+import { t } from '@/i18n';
+const routes = computed<{ cmd: string, url: string }[]>(() => [
   {
     cmd: "thread",
     url: "thread"
   }, {
-    cmd: "classInfo",
+    cmd: t("classInfo.title"),
     url: "classInfo"
   }, {
     cmd: "classLoader",
@@ -32,7 +34,7 @@ const routes: { cmd: string, url: string }[] = [
     cmd: "ognl",
     url: "ognl"
   }
-]
+])
 </script>
 
 <template>

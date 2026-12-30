@@ -1,27 +1,29 @@
 <script setup lang="ts">
 import SelectCmd from '@/components/routeTo/SelectCmd.vue';
+import { computed } from 'vue';
+import { t } from '@/i18n';
 // 初始化
-const routes: { cmd: string, url: string }[] = [
+const routes = computed<{ cmd: string, url: string }[]>(() => [
   {
-    cmd: "JVM",
+    cmd: t("route.jvm.title"),
     url: "jvm"
   },{
-    cmd:"system property",
+    cmd: t("route.sysprop.title"),
     url:"sysprop"
   },{
-    cmd:"system environment variables",
+    cmd: t("route.sysenv.title"),
     url:"sysenv"
   },{
-    cmd:"JVM Perf Counter information",
+    cmd: t("route.perCounter.title"),
     url:"PerCounter"
   },{
-    cmd:"JVM diagnostic options",
+    cmd: t("route.vmoption.title"),
     url:"vmoption"
   },{
-    cmd:"global options",
+    cmd: t("route.options.title"),
     url:"options"
   }
-]
+])
 </script>
 
 <template>

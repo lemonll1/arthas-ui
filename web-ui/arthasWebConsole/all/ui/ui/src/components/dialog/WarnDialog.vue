@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { publicStore } from '@/stores/public'
+  import { t } from '@/i18n'
   import {
     Dialog,
     DialogPanel,
@@ -48,9 +49,9 @@
               </DialogDescription>
               <div class="flex justify-evenly w-full">
                 <button @click="setIsOpen"
-                  class="btn btn-primary rounded-xl">OK</button>
+                  class="btn btn-primary rounded-xl">{{ t('common.ok') }}</button>
                 <button @click="setIsOpenCancel"
-                  class="btn btn-primary rounded-xl">Cancel</button>
+                  class="btn btn-primary rounded-xl">{{ t('common.cancel') }}</button>
               </div>
             </DialogPanel>
           </TransitionChild>

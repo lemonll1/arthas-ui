@@ -3,6 +3,7 @@ import { onBeforeMount, reactive, ref, watch, watchEffect } from 'vue';
 import {
   Switch
 } from "@headlessui/vue"
+import { t } from '@/i18n';
 const props = defineProps<{
   data: { key: string, value: boolean | string },
   send: Function
@@ -27,7 +28,7 @@ onBeforeMount(() => {
       <Switch v-if="typeof data.value === 'boolean'" v-model="(modelvalue as boolean)"
         :class="modelvalue ? 'bg-blue-500' : 'bg-teal-700'"
         class="relative inline-flex h-6 w-11 items-center rounded-full">
-        <span class="sr-only">Enable notifications</span>
+        <span class="sr-only">{{ t('dialog.enableNotifications') }}</span>
         <span :class="modelvalue ? 'translate-x-6' : 'translate-x-1'"
           class="inline-block h-4 w-4 transform rounded-full bg-white transition" />
       </Switch>
@@ -36,7 +37,7 @@ onBeforeMount(() => {
     <div class="w-1/5">
       <button 
         class="p-1 w-24 rounded-full bg-blue-300 hover:bg-blue-500 transition text-black">
-        change
+        {{ t('common.change') }}
       </button>
     </div>
   </form>

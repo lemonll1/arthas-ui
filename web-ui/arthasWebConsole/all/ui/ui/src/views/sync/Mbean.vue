@@ -9,6 +9,7 @@ import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import { waitFor } from 'xstate/lib/waitFor';
 import { interpret } from 'xstate';
 import permachine from '@/machines/perRequestMachine';
+import { t } from '@/i18n';
 const { getCommonResEffect } = publicStore()
 const searchMbean = useMachine(machine)
 const allMbean = useMachine(machine)
@@ -134,15 +135,15 @@ const getAll = () => fetchStore().baseSubmit(interpret(permachine), {
 </script>
 
 <template>
-  <AutoComplete label="mbeanInfo" :option-items="optionItems" :input-fn="getAll" v-slot="slotP" as="form">
+  <AutoComplete :label="t('mbean.label')" :option-items="optionItems" :input-fn="getAll" v-slot="slotP" as="form">
     <button @click.prevent="getMbeanInfo(slotP.selectItem)"
-      class="btn btn-primary btn-sm btn-outline transition">submit</button>
+      class="btn btn-primary btn-sm btn-outline transition">{{ t('common.submit') }}</button>
   </AutoComplete>
   <div v-if="className !== ''" class="mt-4">
     <h2 class="flex justify-center my-4 text-xl">{{ className }}</h2>
-    <div class="flex my-4 pl-10">description : {{ description }}</div>
-    <CmdResMenu title="arrtibute" :map="attributesMap"></CmdResMenu>
-    <CmdResMenu title="constructors" :map="constructorsMap"></CmdResMenu>
-    <CmdResMenu title="operations" :map="operationMap"></CmdResMenu>
+    <div class="flex my-4 pl-10">{{ t('mbean.description') }} : {{ description }}</div>
+    <CmdResMenu :title="t('mbean.attributes')" :map="attributesMap"></CmdResMenu>
+    <CmdResMenu :title="t('mbean.constructors')" :map="constructorsMap"></CmdResMenu>
+    <CmdResMenu :title="t('mbean.operations')" :map="operationMap"></CmdResMenu>
   </div>
 </template>

@@ -10,6 +10,7 @@ import {
 } from '@headlessui/vue';
 import permachine from '@/machines/perRequestMachine';
 import transformStackTrace from '@/utils/transform';
+import { t } from '@/i18n';
 
 const fetchS = fetchStore()
 const FetchService = useInterpret(permachine)
@@ -195,16 +196,16 @@ const getSpecialThreads = (threadid: number = -1) => {
   <div class="flex flex-col h-full">
     <div class="flex justify-end items-center h-[10vh]">
 
-      <TodoList title="filter" :val-set="includesVal" class=" mr-2"></TodoList>
-      <button class="btn ml-2 btn-sm btn-outline" @click="setleast">sample interval:{{ leastTime }}</button>
+      <TodoList :title="t('thread.filter')" :val-set="includesVal" class=" mr-2"></TodoList>
+      <button class="btn ml-2 btn-sm btn-outline" @click="setleast">{{ t('thread.sampleInterval') }}:{{ leastTime }}</button>
       <div class="btn-group ml-2" v-show="!isBlock">
         <button class="btn btn-outline btn-sm" @click.prevent="decrease">-</button>
-        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setlimit">top threads:{{ count }}</button>
+        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setlimit">{{ t('thread.topThreads') }}:{{ count }}</button>
         <button class="btn btn-outline btn-sm" @click.prevent="increase">+</button>
       </div>
       <Listbox v-model="threadState">
         <div class=" relative mx-2 ">
-          <ListboxButton class="btn w-40 btn-sm btn-outline">state {{ threadState.name }}</ListboxButton>
+          <ListboxButton class="btn w-40 btn-sm btn-outline">{{ t('thread.state') }} {{ threadState.name === 'all' ? t('common.all') : threadState.name }}</ListboxButton>
           <ListboxOptions
             class=" z-10 absolute w-40 mt-2 border overflow-hidden rounded-md hover:shadow-xl transition bg-base-100">
             <ListboxOption v-for="(am, i) in statelist" :key="i" :value="am" v-slot="{ active, selected }">
@@ -212,17 +213,17 @@ const getSpecialThreads = (threadid: number = -1) => {
                 'bg-neutral text-neutral-content': active,
                 'bg-neutral-focus text-neutral-content': selected,
               }">
-                {{ am.name }}
+                {{ am.name === 'all' ? t('common.all') : am.name }}
               </div>
             </ListboxOption>
           </ListboxOptions>
         </div>
       </Listbox>
       <label class="label cursor-pointer btn-sm ">
-        <span class="label-text uppercase font-bold mr-1">is blocking:</span>
+        <span class="label-text uppercase font-bold mr-1">{{ t('thread.blocking') }}:</span>
         <input v-model="isBlock" type="checkbox" class="toggle" />
       </label>
-      <button class="btn btn-primary btn-sm btn-outline" @click="getThreads"> get threads </button>
+      <button class="btn btn-primary btn-sm btn-outline" @click="getThreads">{{ t('thread.getThreads') }}</button>
     </div>
     <div class="w-full h-[50vh] my-2 card rounded-box compact border">
       <div class="card-body overflow-auto">
@@ -253,7 +254,7 @@ const getSpecialThreads = (threadid: number = -1) => {
               <tr v-for="(map, i) in tableFilter" :key="i">
                 <th class="2"><button class="btn-outline btn-primary btn btn-sm"
                     @click="getSpecialThreads(parseInt(map.get('id')!))" v-if="map.get('id') !== '-1'">
-                    get stackTrace
+                    {{ t('thread.getStackTrace') }}
                   </button></th>
                 <template v-if="count === 0">
                   <td class="" v-for="(key, j) in keyList" :key="j">
@@ -273,7 +274,7 @@ const getSpecialThreads = (threadid: number = -1) => {
     </div>
     <div class=" flex-auto card rounded-box compact border">
       <div class="card-body overflow-auto ">
-        <h2 class="text-lg">stackTrace</h2>
+        <h2 class="text-lg">{{ t('thread.stackTrace') }}</h2>
         <div v-for="(stack, i) in stackTrace" class="mb-2" :key="i">{{ stack }} </div>
       </div>
     </div>

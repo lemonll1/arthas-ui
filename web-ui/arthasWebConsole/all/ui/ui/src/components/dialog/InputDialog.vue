@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { publicStore } from '@/stores/public'
+import { t } from '@/i18n'
 import {
   Dialog,
   DialogPanel,
@@ -43,16 +44,16 @@ function setIsOpenCancel() {
           <DialogPanel
             class=" w-1/3 h-1/2 bg-base-100 p-10 rounded-xl shadow-xl flex flex-col justify-between items-center min-w-max">
             <DialogTitle>
-              input value
+              {{ t('dialog.inputValue') }}
             </DialogTitle>
             <DialogDescription class=" bg-slate-200 my-10 rounded-full w-full flex justify-center px-4">
               <input type="text" v-model="inputV" class="bg-slate-200 h-full p-2 w-full focus-visible:outline-none"/>
             </DialogDescription>
             <div class="flex justify-evenly w-full">
               <button @click="setIsOpen"
-                class="btn btn-primary rounded-xl">OK</button>
+                class="btn btn-primary rounded-xl">{{ t('common.ok') }}</button>
               <button @click="setIsOpenCancel"
-                class="btn btn-primary rounded-xl">Cancel</button>
+                class="btn btn-primary rounded-xl">{{ t('common.cancel') }}</button>
             </div>
           </DialogPanel>
         </TransitionChild>

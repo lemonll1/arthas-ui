@@ -10,12 +10,13 @@ import {
 import MethodInput from '@/components/input/MethodInput.vue';
 import machine from '@/machines/consoleMachine';
 import { fetchStore } from '@/stores/fetch';
-import { onBeforeMount, onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeMount, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import Enhancer from '@/components/show/Enhancer.vue';
 import { publicStore } from '@/stores/public';
 import LineVue from "@/components/charts/Line.vue"
 import Bar from '@/components/charts/Bar.vue';
 import { BarChartOption, LineChartOption } from '@/echart';
+import { locale, t } from '@/i18n';
 const pollingM = useMachine(machine)
 const fetchS = fetchStore()
 const { pullResultsLoop, getCommonResEffect } = fetchS
@@ -25,8 +26,8 @@ const enhancer = ref(undefined as undefined | EnchanceResult)
 const cycleV = ref(120)
 const publicS = publicStore()
 const modelist: { name: string, value: string }[] = [
-  { name: "before", value: "-b" },
-  { name: "finish", value: "" }
+  { name: "monitor.before", value: "-b" },
+  { name: "monitor.finish", value: "" }
 ]
 const mode = ref(modelist[1])
 
@@ -82,18 +83,18 @@ const chartOption = reactive<BarChartOption>({
   ],
   yAxis: [{
     type: 'value',
-    name: 'count'
+    name: t('monitor.count')
   }
   ],
   series: [
     {
-      name: 'success',
+      name: t('monitor.success'),
       type: 'bar',
       stack: 'count',
       data: chartContext.successData,
     },
     {
-      name: 'failure',
+      name: t('monitor.failure'),
       type: 'bar',
       stack: "count",
       data: chartContext.failureData,
@@ -134,15 +135,23 @@ const costOption = reactive<LineChartOption>({
   yAxis: {
     type: 'value',
     scale: true,
-    name: 'rt(ms)',
+    name: t('monitor.rt'),
     min: 0,
   },
   series: {
-    name: 'rt',
+    name: t('monitor.rt'),
     type: 'line',
     data: chartContext.data
   }
 })
+const syncChartLabels = () => {
+  (chartOption.yAxis as any[])[0].name = t('monitor.count');
+  (chartOption.series as any[])[0].name = t('monitor.success');
+  (chartOption.series as any[])[1].name = t('monitor.failure');
+  (costOption.yAxis as any).name = t('monitor.rt');
+  (costOption.series as any).name = t('monitor.rt');
+}
+watch(locale, syncChartLabels, { immediate: true });
 const updateChart = (data: MonitorData) => {
   chartContext.data.push(data.cost / data.total)
   chartContext.failureData.push(data.failed)
@@ -210,7 +219,7 @@ const submit = async (data: { classItem: Item, methodItem: Item, conditon: strin
     <template #others>
       <Listbox v-model="mode">
         <div class=" relative mx-2 ">
-          <ListboxButton class="btn btn-sm btn-outline w-40">{{ mode.name }}</ListboxButton>
+          <ListboxButton class="btn btn-sm btn-outline w-40">{{ t(mode.name) }}</ListboxButton>
           <ListboxOptions
             class="absolute w-40 mt-2 border overflow-hidden rounded-md hover:shadow-xl transition bg-white z-10">
             <ListboxOption v-for="(am, i) in modelist" :key="i" :value="am" v-slot="{ active, selected }">
@@ -218,13 +227,13 @@ const submit = async (data: { classItem: Item, methodItem: Item, conditon: strin
                 'bg-neutral text-neutral-content': active,
                 'bg-neutral-focus text-neutral-content': selected,
               }">
-                {{ am.name }}
+                {{ t(am.name) }}
               </div>
             </ListboxOption>
           </ListboxOptions>
         </div>
       </Listbox>
-      <button class="btn btn-sm btn-outline" @click="changeCycle">cycle time:{{ cycleV }}</button>
+      <button class="btn btn-sm btn-outline" @click="changeCycle">{{ t('monitor.cycle') }}:{{ cycleV }}</button>
     </template>
   </MethodInput>
   <Enhancer :result="enhancer" v-if="enhancer" class="mb-4">

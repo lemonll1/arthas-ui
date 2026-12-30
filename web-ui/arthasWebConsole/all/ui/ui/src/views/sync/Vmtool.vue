@@ -4,6 +4,7 @@ import Tree from '@/components/show/Tree.vue';
 import permachine from '@/machines/perRequestMachine';
 import { fetchStore } from '@/stores/fetch';
 import { publicStore } from '@/stores/public';
+import { t } from '@/i18n';
 import { useInterpret } from '@xstate/vue';
 import { reactive, ref } from 'vue';
 const pollResults = reactive<TreeNode[]>([])
@@ -90,7 +91,7 @@ const getInstance = (data:{classItem:Item}) => {
     <template #others>
       <div class="btn-group ml-2">
         <button class="btn btn-outline btn-sm" @click.prevent="decrease">-</button>
-        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setDepth">depth:{{depth}}</button>
+        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setDepth">{{ t('vmtool.depth') }}:{{depth}}</button>
         <button class="btn btn-outline btn-sm" @click.prevent="increase">+</button>
       </div>
     </template>

@@ -4,6 +4,7 @@ import { fetchStore } from '@/stores/fetch';
 import { ref } from 'vue';
 import { interpret } from 'xstate';
 import AutoComplete from './AutoComplete.vue';
+import { t } from '@/i18n';
 const { label = "className", supportedover = false, noClassloader=false } = defineProps<{
   label?: string,
   submitF: (data: {
@@ -75,14 +76,14 @@ const filterfn = (_: any, item: Item) => true
       <button @click.prevent="submitF({
         classItem:slotP.selectItem,
         loaderItem:slotP.selectItem
-      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">submit</button>
+      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">{{ t('common.submit') }}</button>
     </template>
-    <AutoComplete label="classloader" :option-items="optionClassloders" v-slot="slotQ" v-else>
+    <AutoComplete label="ClassLoader" :option-items="optionClassloders" v-slot="slotQ" v-else>
       <slot name="others"></slot>
       <button @click.prevent="submitF({
         classItem:slotP.selectItem,
         loaderItem:slotQ.selectItem,
-      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">submit</button>
+      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">{{ t('common.submit') }}</button>
     </AutoComplete>
   </AutoComplete>
 </template>

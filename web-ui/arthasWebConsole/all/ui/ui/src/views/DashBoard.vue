@@ -3,12 +3,13 @@ import machine from '@/machines/consoleMachine';
 import { fetchStore } from '@/stores/fetch';
 import { publicStore } from '@/stores/public';
 import { useInterpret, useMachine } from '@xstate/vue';
-import { onBeforeMount, onBeforeUnmount, reactive, ref } from 'vue';
+import { onBeforeMount, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import permachine from '@/machines/perRequestMachine';
 import Bar from '@/components/charts/Bar.vue';
 import { BarChartOption, LineChartOption } from '@/echart';
 import Line from '@/components/charts/Line.vue';
 import dayjs from "dayjs";
+import { locale, t } from '@/i18n';
 const fetchS = fetchStore()
 const { getCommonResEffect } = publicStore()
 const dashboadM = useInterpret(permachine)
@@ -50,7 +51,7 @@ const gcoption = reactive<BarChartOption>({
     right: '20%'
   },
   legend: {
-    data: ['collectionCount', 'collectionTime']
+    data: [t('dashboard.gcCount'), t('dashboard.gcTime')]
   },
   xAxis: [{
     type: 'category',
@@ -62,7 +63,7 @@ const gcoption = reactive<BarChartOption>({
   yAxis: [
     {
       type: 'value',
-      name: 'collectionCount',
+      name: t('dashboard.gcCount'),
       position: 'left',
       alignTicks: true,
       axisLine: {
@@ -77,7 +78,7 @@ const gcoption = reactive<BarChartOption>({
     },
     {
       type: 'value',
-      name: 'collectionTime',
+      name: t('dashboard.gcTime'),
       position: 'right',
       alignTicks: true,
       axisLine: {
@@ -93,12 +94,12 @@ const gcoption = reactive<BarChartOption>({
   ],
   series: [
     {
-      name: 'collectionCount',
+      name: t('dashboard.gcCount'),
       type: 'bar',
       data: gcChartContext.collectionCount
     },
     {
-      name: 'collectionTime',
+      name: t('dashboard.gcTime'),
       type: 'bar',
       yAxisIndex: 1,
       data: gcChartContext.collectionTime
@@ -116,7 +117,7 @@ const initOption = (title: string, have_max: boolean = true): LineChartOption =>
   }[] = [
       {
         type: 'line',
-        name: "total",
+        name: t('dashboard.memoryTotal'),
         areaStyle: {},
         data: [],
         yAxisIndex: 0,
@@ -125,7 +126,7 @@ const initOption = (title: string, have_max: boolean = true): LineChartOption =>
       },
       {
         type: 'line',
-        name: "used",
+        name: t('dashboard.memoryUsed'),
         areaStyle: {},
         data: [],
         yAxisIndex: 0,
@@ -136,7 +137,7 @@ const initOption = (title: string, have_max: boolean = true): LineChartOption =>
   if (have_max) series.unshift({
     type: 'line',
     areaStyle: {},
-    name: 'max',
+    name: t('dashboard.memoryMax'),
     yAxisIndex: 0,
     data: [],
     tooltip: {
@@ -147,7 +148,7 @@ const initOption = (title: string, have_max: boolean = true): LineChartOption =>
   series.unshift({
     type: 'line',
     areaStyle: undefined,
-    name: 'usage',
+    name: t('dashboard.memoryUsage'),
     yAxisIndex: 1,
     data: [],
     tooltip: {
@@ -185,13 +186,35 @@ const initOption = (title: string, have_max: boolean = true): LineChartOption =>
       },
       {
         type: 'value',
-        name: 'usage(%)',
+        name: t('dashboard.usagePercent'),
         min: 0,
         position: 'right'
       }],
     series
   } as LineChartOption
 }
+const syncDashboardLabels = () => {
+  (gcoption.legend as any).data = [t('dashboard.gcCount'), t('dashboard.gcTime')];
+  (gcoption.yAxis as any[])[0].name = t('dashboard.gcCount');
+  (gcoption.yAxis as any[])[1].name = t('dashboard.gcTime');
+  (gcoption.series as any[])[0].name = t('dashboard.gcCount');
+  (gcoption.series as any[])[1].name = t('dashboard.gcTime');
+  options.forEach((option) => {
+    const series = option.series as any[];
+    if (series.length === 4) {
+      series[0].name = t('dashboard.memoryUsage');
+      series[1].name = t('dashboard.memoryMax');
+      series[2].name = t('dashboard.memoryTotal');
+      series[3].name = t('dashboard.memoryUsed');
+    } else if (series.length === 3) {
+      series[0].name = t('dashboard.memoryUsage');
+      series[1].name = t('dashboard.memoryTotal');
+      series[2].name = t('dashboard.memoryUsed');
+    }
+    (option.yAxis as any[])[1].name = t('dashboard.usagePercent');
+  });
+};
+watch(locale, syncDashboardLabels, { immediate: true });
 const transformMemory = (result: ArthasResResult) => {
   if (result.type === "dashboard") {
     let timestamp = result.runtimeInfo.timestamp
@@ -328,7 +351,7 @@ onBeforeUnmount(async () => {
           <div class="flex justify-end mb-2">
             <div class="btn-group">
               <button class="btn btn-sm btn-outline" @click="decrease">-</button>
-              <button class="btn btn-sm btn-outline border-x-0" @click="setPri">limit:{{ pri }}</button>
+              <button class="btn btn-sm btn-outline border-x-0" @click="setPri">{{ t('dashboard.limit') }}:{{ pri }}</button>
               <button class="btn btn-sm btn-outline" @click="increase">+</button>
             </div>
           </div>

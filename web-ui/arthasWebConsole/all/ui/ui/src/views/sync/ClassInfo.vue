@@ -7,6 +7,7 @@ import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import { fetchStore } from '@/stores/fetch';
 import { interpret } from 'xstate';
 import permachine from '@/machines/perRequestMachine';
+import { t } from '@/i18n';
 const classMethodInfoM = useMachine(machine)
 const dumpM = useMachine(machine)
 const classDetailMap = reactive(new Map<string, string[]>())
@@ -133,15 +134,15 @@ const getClassInfo = (data: { classItem: Item; loaderItem: Item }) => {
   <ClassInput :submit-f="getClassInfo"></ClassInput>
   <div>
     <template v-if="classDetailMap.size !== 0">
-      <h4 class="grid place-content-center mb-2 text-3xl mt-4">classInfo</h4>
-      <CmdResMenu :map="classFields" title="fields"></CmdResMenu>
-      <CmdResMenu :map="classDetailMap" title="detail"></CmdResMenu>
+      <h4 class="grid place-content-center mb-2 text-3xl mt-4">{{ t('classInfo.title') }}</h4>
+      <CmdResMenu :map="classFields" :title="t('classInfo.fields')"></CmdResMenu>
+      <CmdResMenu :map="classDetailMap" :title="t('classInfo.detail')"></CmdResMenu>
     </template>
     <template v-if="classMethodMap.size !== 0">
-      <CmdResMenu :map="classMethodMap" title="methods"></CmdResMenu>
+      <CmdResMenu :map="classMethodMap" :title="t('classInfo.methods')"></CmdResMenu>
     </template>
     <template v-if="dumpMap.size !== 0">
-      <CmdResMenu :map="dumpMap" title="dump"></CmdResMenu>
+      <CmdResMenu :map="dumpMap" :title="t('classInfo.dump')"></CmdResMenu>
     </template>
   </div>
 </template>

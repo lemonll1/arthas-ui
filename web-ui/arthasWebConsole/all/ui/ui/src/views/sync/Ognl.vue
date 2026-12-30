@@ -6,6 +6,7 @@ import { ref } from 'vue';
 import { fetchStore } from '@/stores/fetch';
 import permachine from '@/machines/perRequestMachine';
 import { publicStore } from '@/stores/public';
+import { t } from '@/i18n';
 const publiC = publicStore()
 const express = ref("")
 const highlightjs = highlightjsP.component
@@ -70,7 +71,7 @@ const getSource = () => {
       </div>
       <div class="btn-group mr-2">
         <button class="btn btn-outline btn-sm" @click.prevent="decrease">-</button>
-        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setDepth">depth:{{depth}}</button>
+        <button class="btn btn-outline btn-sm border-x-0" @click.prevent="setDepth">{{ t('ognl.depth') }}:{{depth}}</button>
         <button class="btn btn-outline btn-sm" @click.prevent="increase">+</button>
       </div>
       <button class="btn btn-sm btn-outline mr-2" @click.prevent="setClassLoader" v-if="hashcode === ''">ClassLoaderClass:{{classloaderName}}</button>
@@ -78,7 +79,7 @@ const getSource = () => {
     </label>
 
     <button @click.prevent="getSource"
-      class="btn btn-primary btn-sm btn-outline truncate p-2">submit</button>
+      class="btn btn-primary btn-sm btn-outline truncate p-2">{{ t('common.submit') }}</button>
   </form>
   <div v-if="code !== ''">
     <div class="w-10/12 rounded-xl border p-4 bg-[#f6f6f6] hover:shadow-gray-400 mx-auto shadow-lg transition mb-4">

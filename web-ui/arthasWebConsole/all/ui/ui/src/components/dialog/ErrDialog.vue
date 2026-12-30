@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { fetchStore } from '@/stores/fetch';
 import { publicStore } from '@/stores/public'
+import { t } from '@/i18n';
 import {
   Dialog,
   DialogPanel,
@@ -38,12 +39,12 @@ onBeforeMount(()=>{fetchStore().curPolling.close()})
             </DialogTitle>
             <DialogDescription as="section"
               class="flex-auto self-stretch my-10 rounded p-2 break-all max-w-4xl overflow-auto">
-              reason:
+              {{ t('dialog.reason') }}
               {{ store.ErrMessage }}
             </DialogDescription>
 
             <button @click="setIsOpen(false)"
-              class="btn btn-primary rounded-xl">OK</button>
+              class="btn btn-primary rounded-xl">{{ t('common.ok') }}</button>
           </DialogPanel>
         </TransitionChild>
       </div>

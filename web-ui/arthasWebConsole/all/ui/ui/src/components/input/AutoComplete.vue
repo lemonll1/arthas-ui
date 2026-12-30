@@ -4,6 +4,7 @@ import {
   Combobox, ComboboxButton, ComboboxInput, ComboboxOptions, ComboboxOption, ComboboxLabel,
 } from "@headlessui/vue"
 import { SelectorIcon } from "@heroicons/vue/outline"
+import { t } from '@/i18n';
 
 /**
  * 
@@ -80,7 +81,7 @@ const blurF = (event:Event)=>{
         class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
         <div v-if="filterItems.length === 0 && query !== ''"
           class="relative cursor-default select-none py-2 px-4 text-gray-700">
-          Nothing found.
+          {{ t('common.noResults') }}
         </div>
 
         <ComboboxOption 

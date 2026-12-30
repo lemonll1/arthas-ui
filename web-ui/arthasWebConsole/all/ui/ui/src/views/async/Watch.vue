@@ -7,6 +7,7 @@ import { fetchStore } from '@/stores/fetch';
 import { onBeforeMount, onBeforeUnmount, reactive, Ref, ref } from 'vue';
 import Enhancer from '@/components/show/Enhancer.vue';
 import { publicStore } from '@/stores/public';
+import { t } from '@/i18n';
 const pollingM = useMachine(machine)
 const fetchS = fetchStore()
 const publiC = publicStore()
@@ -33,10 +34,10 @@ const successInvoke = ref(false)
 const failureInvoke = ref(false)
 const allInvoke = ref(true)
 const modereflist: { enabled: Ref<boolean>, name: string }[] = [
-  { enabled: beforeInvoke, name: "before" },
-  { enabled: successInvoke, name: "success" },
-  { enabled: failureInvoke, name: "exception" },
-  { enabled: allInvoke, name: "finish" }
+  { enabled: beforeInvoke, name: "watch.before" },
+  { enabled: successInvoke, name: "watch.success" },
+  { enabled: failureInvoke, name: "watch.exception" },
+  { enabled: allInvoke, name: "watch.finish" }
 ]
 
 const transform = (result: CommandResult) => {
@@ -105,13 +106,13 @@ const submit = async (data: { classItem: Item, methodItem: Item, conditon: strin
   <MethodInput :submit-f="submit" nexpress ncondition>
     <template #others>
       <div class="relative group ml-2">
-        <div class="btn btn-sm btn-outline">watching point</div>
+        <div class="btn btn-sm btn-outline">{{ t('watch.mode') }}</div>
         <div
           class="h-0 group-hover:h-auto group-focus-within:h-auto absolute overflow-clip transition z-10 top-full pt-2">
 
           <label class="label cursor-pointer btn-sm border border-neutral ml-2 bg-base-100"
             v-for="(mode, i) in modereflist" :key="i">
-            <span class="label-text uppercase font-bold mr-1">{{ mode.name }}</span>
+            <span class="label-text uppercase font-bold mr-1">{{ t(mode.name) }}</span>
             <input v-model="mode.enabled.value" type="checkbox" class="toggle" />
           </label>
 
@@ -120,7 +121,7 @@ const submit = async (data: { classItem: Item, methodItem: Item, conditon: strin
       </div>
       <div class="btn-group ml-2">
         <button class="btn btn-sm btn-outline" @click.prevent="decrease">-</button>
-        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="setDepth">depth:{{ depth }}</button>
+        <button class="btn btn-sm btn-outline border-x-0" @click.prevent="setDepth">{{ t('watch.depth') }}:{{ depth }}</button>
         <button class="btn btn-sm btn-outline" @click.prevent="increase">+</button>
       </div>
     </template>

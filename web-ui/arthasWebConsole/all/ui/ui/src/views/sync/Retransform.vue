@@ -6,6 +6,7 @@ import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import { fetchStore } from '@/stores/fetch';
 import { interpret } from 'xstate';
 import permachine from '@/machines/perRequestMachine';
+import { t } from '@/i18n';
 const retransformListM = useInterpret(machine)
 const { getPollingLoop } = fetchStore()
 const retransformListMap = reactive(new Map<string, string[]>())
@@ -70,13 +71,13 @@ const openList = () => {
       </div>
     </label>
     <label class="label cursor-pointer btn-sm mr-2">
-      <span class="label-text uppercase font-bold mr-1">explicitly trigger</span>
+      <span class="label-text uppercase font-bold mr-1">{{ t('retransform.explicit') }}</span>
       <input v-model="enabled" type="checkbox" class="toggle" />
     </label>
-    <button @click.prevent="onSubmit" class="btn btn-primary btn-sm btn-outline mr-4 truncate">submit</button>
+    <button @click.prevent="onSubmit" class="btn btn-primary btn-sm btn-outline mr-4 truncate">{{ t('common.submit') }}</button>
   </form>
 
-  <CmdResMenu title="response" :map="retransformRes" open v-if="retransformRes.size !== 0"></CmdResMenu>
+  <CmdResMenu :title="t('common.response')" :map="retransformRes" open v-if="retransformRes.size !== 0"></CmdResMenu>
 
-  <CmdResMenu title="entries" :map="retransformListMap" @myclick="openList"></CmdResMenu>
+  <CmdResMenu :title="t('common.entries')" :map="retransformListMap" @myclick="openList"></CmdResMenu>
 </template>

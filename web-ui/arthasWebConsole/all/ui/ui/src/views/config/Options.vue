@@ -4,6 +4,7 @@ import { fetchStore } from '@/stores/fetch';
 import { publicStore } from '@/stores/public';
 import { onBeforeMount, reactive, ref, Ref } from 'vue';
 import { interpret } from 'xstate';
+import { t } from '@/i18n';
 const fetchS = fetchStore();
 const publicS = publicStore()
 type ResultType = MergeObj<Omit<GlobalOptions, "value">, {
@@ -84,7 +85,7 @@ onBeforeMount(() => {
       <tr v-for="(map, i) in tableResultList" :key="i" class="hover">
         <th>
           <button class="btn btn-outline btn-xs btn-primary" @click.prevent="map.changeValue"
-            v-if="map.changeValue !== null">edit</button>
+            v-if="map.changeValue !== null">{{ t('common.edit') }}</button>
         </th>
         <template v-for="(k, j) in keyList" :key="j">
           <th v-if="k === 'name' || k === 'level'">{{ map[k] }}</th>

@@ -7,6 +7,7 @@ import CmdResMenu from '@/components/show/CmdResMenu.vue';
 import transformMachine from '@/machines/transformConfigMachine';
 import permachine from '@/machines/perRequestMachine';
 import Tree from '@/components/show/Tree.vue';
+import { t } from '@/i18n';
 const fetchS = fetchStore()
 
 const urlStats = ref([] as [
@@ -213,8 +214,8 @@ const resetClassloader = () => {
         <div class="card-body h-full p-4 mb-2 ">
           <!-- 后置为了让用户能注意到右上角的refreshicon -->
           <div class="h-[5vh] mb-4 justify-end flex">
-            <button @click="resetClassloader" class="btn btn-primary btn-sm mr-1">reset</button>
-            <button @click="getClassLoaderTree" class="btn btn-primary btn-sm">refresh</button>
+            <button @click="resetClassloader" class="btn btn-primary btn-sm mr-1">{{ t('common.reset') }}</button>
+            <button @click="getClassLoaderTree" class="btn btn-primary btn-sm">{{ t('common.refresh') }}</button>
           </div>
 
           <div class="overflow-auto w-full flex-1">
@@ -234,7 +235,7 @@ const resetClassloader = () => {
                   <div class="items-center flex">
                     <div class="mr-2">
                       <span class="bg-primary-focus text-primary-content border border-primary-focus px-2 rounded-l ">
-                        count :
+                        {{ t('classLoader.count') }} :
                       </span>
                       <span class="bg-base-200 border border-primary-focus rounded-r px-1 ">
                         {{ data[0] }}
@@ -242,7 +243,7 @@ const resetClassloader = () => {
                     </div>
                     <div class="mr-2">
                       <span class="bg-primary-focus px-2 rounded-l text-primary-content border border-primary-focus">
-                        hash :
+                        {{ t('classLoader.hash') }} :
                       </span>
                       <span class="bg-base-200 rounded-r flex-1 px-1 border border-primary-focus">
                         {{ data[2] }}
@@ -252,7 +253,7 @@ const resetClassloader = () => {
                     <button @click="selectClassLoader({ name: data[1], hash: data[2], count: data[0] })"
                       class="btn btn-primary btn-xs btn-outline opacity-0 group-hover:opacity-100"
                       v-if="data[2] !== 'null'">
-                      select classloader
+                      {{ t('classLoader.select') }}
                     </button>
                   </div>
                 </template>
@@ -270,7 +271,7 @@ const resetClassloader = () => {
           <div class="mb-2">
             <div class="overflow-auto">
               <span class="bg-primary-focus px-2 rounded-l text-primary-content border border-primary-focus">
-                selected classLoader:
+                {{ t('classLoader.selected') }}
               </span>
               <span class="bg-base-200 rounded-r px-1 border border-primary-focus">
                 {{ loaderCache.name }}
@@ -278,7 +279,7 @@ const resetClassloader = () => {
             </div>
             <div class="mr-2">
               <span class="bg-primary-focus px-2 rounded-l text-primary-content border border-primary-focus">
-                loadedcount :
+                {{ t('classLoader.loadedCount') }}
               </span>
               <span class="bg-base-200 rounded-r px-1 border border-primary-focus">
                 {{ loaderCache.count }}
@@ -286,7 +287,7 @@ const resetClassloader = () => {
             </div>
             <div class="mr-2">
               <span class="bg-primary-focus px-2 rounded-l text-primary-content border border-primary-focus">
-                hash :
+                {{ t('classLoader.hash') }} :
               </span>
               <span class="bg-base-200 rounded-r px-1 border border-primary-focus">
                 {{ loaderCache.hash }}
@@ -303,7 +304,7 @@ const resetClassloader = () => {
                 <input class="w-full border-none py-2 pl-3 pr-10 leading-5 text-gray-900 focus-visible:outline-none"
                   v-model="classVal" />
               </div>
-              <button @click="loadClass" class="btn btn-primary btn-sm btn-outline">load class</button>
+              <button @click="loadClass" class="btn btn-primary btn-sm btn-outline">{{ t('classLoader.loadClass') }}</button>
             </div>
             <div class="flex w-full">
               <div class=" cursor-default 
@@ -314,12 +315,12 @@ const resetClassloader = () => {
                 <input class="w-full border-none py-2 pl-3 pr-10 leading-5 text-gray-900 focus-visible:outline-none"
                   v-model="resourceVal" />
               </div>
-              <button @click="loadResource" class="btn btn-primary btn-sm btn-outline">load resource</button>
+              <button @click="loadResource" class="btn btn-primary btn-sm btn-outline">{{ t('classLoader.loadResource') }}</button>
             </div>
             <div class="h-0 border my-2"></div>
             <div class="flex justify-between">
-              <h3 class="text-xl flex-1 flex justify-center">urls</h3><button class="btn btn-primary btn-sm"
-                @click="getUrlStats">refresh</button>
+              <h3 class="text-xl flex-1 flex justify-center">{{ t('classLoader.urls') }}</h3><button class="btn btn-primary btn-sm"
+                @click="getUrlStats">{{ t('common.refresh') }}</button>
             </div>
             <ul class="mt-2 w-full flex flex-col">
               <li v-for="(url, i) in selectedClassLoadersUrlStats" :key="i"
@@ -336,8 +337,8 @@ const resetClassloader = () => {
       <div class="card w-1/3 mr-2 bg-base-100 border">
         <div class="card-body overflow-y-scroll">
           <div class=" mb-2 flex items-center justify-end">
-            <h3 class="text-xl flex-1 flex justify-center">urlStats</h3>
-            <button class="btn btn-primary btn-sm" @click="getAllUrlStats">refresh</button>
+            <h3 class="text-xl flex-1 flex justify-center">{{ t('classLoader.urlStats') }}</h3>
+            <button class="btn btn-primary btn-sm" @click="getAllUrlStats">{{ t('common.refresh') }}</button>
           </div>
           <div v-for="v in urlStats" :key="v[0]" class="flex flex-col">
             <CmdResMenu :title="v[0]" :map="v[1]" button-width="w-full" :button-accent="v[2] === loaderCache.hash">
@@ -349,8 +350,8 @@ const resetClassloader = () => {
       <div class="card h-full w-2/3 border bg-base-100">
         <div class="card-body overflow-auto">
           <div class="flex justify-around mb-2">
-            <h3 class="text-xl">statistics categorized by class type</h3>
-            <button class="btn btn-primary btn-sm" @click="getCategorizedByClassType">refresh</button>
+            <h3 class="text-xl">{{ t('classLoader.byClassType') }}</h3>
+            <button class="btn btn-primary btn-sm" @click="getCategorizedByClassType">{{ t('common.refresh') }}</button>
           </div>
           <div class="overflow-auto">
             <table class="table w-full table-compact">

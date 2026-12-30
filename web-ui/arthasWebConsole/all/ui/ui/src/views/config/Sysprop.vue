@@ -4,6 +4,7 @@ import { fetchStore } from '@/stores/fetch';
 import { publicStore } from '@/stores/public';
 import { onBeforeMount, reactive, ref, Ref } from 'vue';
 import { interpret } from 'xstate';
+import { t } from '@/i18n';
 const fetchS = fetchStore();
 const publicS = publicStore()
 type ResultType = { "key": string, "value": Ref<string>, rowspan: number, changeValue:()=>void};
@@ -61,7 +62,7 @@ onBeforeMount(() => {
     <tbody>
       <tr v-for="(map, i) in tableResultList" :key="i" class="hover">
         <th v-if="map.rowspan > 0" :rowspan="map.rowspan">
-          <button class="btn btn-outline btn-xs btn-primary" @click.prevent="map.changeValue">edit</button>
+          <button class="btn btn-outline btn-xs btn-primary" @click.prevent="map.changeValue">{{ t('common.edit') }}</button>
         </th>
         <th v-if="map.rowspan > 0" :rowspan="map.rowspan">{{map.key}}</th>
         <td>{{map.value}}</td>
