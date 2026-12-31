@@ -33,6 +33,8 @@ const fetchS = fetchStore();
 const publicS = publicStore();
 const version = ref("N/A");
 const mobileOpen = ref(false);
+const stoppingMount = ref(false);
+const mountStopped = ref(false);
 
 const routePath = computed(() => route.path);
 const versionLabel = computed(() =>
@@ -129,14 +131,24 @@ function resetClasses() {
 }
 
 function shutdown() {
+  if (stoppingMount.value || mountStopped.value) return;
   publicS.warnMessage = t("nav.stopConfirm");
   publicS.warningFn = async () => {
+    stoppingMount.value = true;
     try {
       await executeCommand("stop", { execTimeout: 5000 });
     } catch (_error) {
       // Leaving this page after stop may close the HTTP connection.
+    } finally {
+      stoppingMount.value = false;
+      mountStopped.value = true;
+      mobileOpen.value = false;
+      fetchS.$patch({ online: false, wait: false, jobRunning: false });
+      publicS.$patch({
+        isSuccess: true,
+        SuccessMessage: t("nav.stopSuccess"),
+      });
     }
-    fetchS.$patch({ online: false, wait: false, jobRunning: false });
   };
   publicS.isWarn = true;
 }
@@ -225,10 +237,6 @@ onMounted(refreshVersion);
               <RefreshIcon class="h-3.5 w-3.5" />
               {{ t("nav.resetInstrumentation") }}
             </button>
-            <button type="button" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-rose-300 hover:bg-rose-500/10 hover:text-rose-200" @click="shutdown">
-              <TrashIcon class="h-3.5 w-3.5" />
-              {{ t("nav.stopArthas") }}
-            </button>
           </div>
         </details>
 
@@ -240,6 +248,10 @@ onMounted(refreshVersion);
           </button>
           <button v-else type="button" class="rounded-lg px-2 py-1 text-[11px] text-sky-300 hover:bg-white/5" :title="t('nav.createSession')" @click="connectSession">{{ t("nav.connect") }}</button>
         </div>
+        <button type="button" class="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-wait disabled:opacity-60" :disabled="stoppingMount || mountStopped" @click="shutdown">
+          <TrashIcon class="h-3.5 w-3.5" />
+          {{ mountStopped ? t("nav.mountStopped") : stoppingMount ? t("nav.stoppingMount") : t("nav.stopMount") }}
+        </button>
       </div>
     </aside>
 
@@ -285,9 +297,15 @@ onMounted(refreshVersion);
             </div>
           </div>
         </nav>
-        <div class="flex items-center gap-2 border-t border-white/10 p-4 text-xs text-slate-300">
-          <span class="h-2 w-2 rounded-full" :class="fetchS.online ? 'bg-emerald-400' : 'bg-slate-600'"></span>
-          {{ fetchS.online ? t("nav.sessionConnected") : t("nav.sessionTemporary") }}
+        <div class="shrink-0 space-y-3 border-t border-white/10 p-4">
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span class="h-2 w-2 rounded-full" :class="fetchS.online ? 'bg-emerald-400' : 'bg-slate-600'"></span>
+            {{ fetchS.online ? t("nav.sessionConnected") : t("nav.sessionTemporary") }}
+          </div>
+          <button type="button" class="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 disabled:cursor-wait disabled:opacity-60" :disabled="stoppingMount || mountStopped" @click="shutdown">
+            <TrashIcon class="h-3.5 w-3.5" />
+            {{ mountStopped ? t("nav.mountStopped") : stoppingMount ? t("nav.stoppingMount") : t("nav.stopMount") }}
+          </button>
         </div>
       </aside>
     </div>

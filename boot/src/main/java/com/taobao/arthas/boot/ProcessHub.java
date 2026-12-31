@@ -132,6 +132,10 @@ final class ProcessHub {
         return url.isEmpty() ? null : url;
     }
 
+    static boolean shouldOwnMount(boolean portAvailableBefore, int exitCode, long listeningPid, long targetPid) {
+        return portAvailableBefore && exitCode == 0 && targetPid > 0 && listeningPid == targetPid;
+    }
+
     private static File applicationLocation() {
         try {
             CodeSource codeSource = Bootstrap.class.getProtectionDomain().getCodeSource();
@@ -191,10 +195,12 @@ final class ProcessHub {
     private static final class ConnectionResult {
         private final int exitCode;
         private final String output;
+        private final boolean ownedMount;
 
-        private ConnectionResult(int exitCode, String output) {
+        private ConnectionResult(int exitCode, String output, boolean ownedMount) {
             this.exitCode = exitCode;
             this.output = output;
+            this.ownedMount = ownedMount;
         }
     }
 
@@ -206,10 +212,17 @@ final class ProcessHub {
         private final JButton refreshButton = new JButton("刷新进程");
         private final Map<Long, Integer> assignedPorts = new HashMap<Long, Integer>();
         private final Set<Integer> reservedPorts = new HashSet<Integer>();
+        private final MountRegistry mountRegistry = new MountRegistry();
 
         private HubFrame() {
             super("Arthas 中控");
-            setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    mountRegistry.close();
+                }
+            }, "arthas-ui-mount-cleanup"));
             setMinimumSize(new Dimension(760, 460));
             setPreferredSize(new Dimension(860, 580));
 
@@ -291,7 +304,12 @@ final class ProcessHub {
         }
 
         private void prunePortAssignments(Set<Long> livePids) {
+            Set<Long> stalePids = new HashSet<Long>(assignedPorts.keySet());
+            stalePids.removeAll(livePids);
             assignedPorts.keySet().retainAll(livePids);
+            for (Long stalePid : stalePids) {
+                mountRegistry.remove(stalePid.longValue());
+            }
             reservedPorts.clear();
             for (Integer port : assignedPorts.values()) {
                 reservedPorts.add(port);
@@ -338,6 +356,7 @@ final class ProcessHub {
                 showConnectError(pid, e.getMessage());
                 return;
             }
+            final boolean portAvailableBefore = SocketUtils.isTcpPortAvailable(httpPort);
 
             button.setEnabled(false);
             button.setText("正在连接...");
@@ -363,7 +382,10 @@ final class ProcessHub {
                     } finally {
                         reader.close();
                     }
-                    return new ConnectionResult(process.waitFor(), output.toString());
+                    int exitCode = process.waitFor();
+                    long listeningPid = SocketUtils.findTcpListenProcess(httpPort);
+                    boolean ownedMount = shouldOwnMount(portAvailableBefore, exitCode, listeningPid, pid);
+                    return new ConnectionResult(exitCode, output.toString(), ownedMount);
                 }
 
                 @Override
@@ -376,12 +398,18 @@ final class ProcessHub {
                             showConnectError(pid, tail(result.output));
                             return;
                         }
+                        if (result.ownedMount) {
+                            mountRegistry.record(pid, httpPort);
+                        }
+                        boolean ownedMount = mountRegistry.owns(pid, httpPort);
                         String url = extractUiUrl(result.output);
                         button.setText("再次打开 UI");
                         if (url == null) {
                             status.setText("PID " + pid + " 连接完成");
+                        } else if (ownedMount) {
+                            status.setText("PID " + pid + " 已连接（关闭中控时将自动停止挂载）：" + url);
                         } else {
-                            status.setText("PID " + pid + " 已连接：" + url);
+                            status.setText("PID " + pid + " 已连接（复用已有 Arthas 服务）：" + url);
                         }
                     } catch (Throwable e) {
                         button.setText("连接并打开 UI");

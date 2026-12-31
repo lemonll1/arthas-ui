@@ -16,6 +16,12 @@ java -jar arthas-ui.jar --hub
 
 The hub lists the Java processes and PIDs on the local machine. Clicking "Connect and open UI" attaches to that process, reuses an existing Arthas port or allocates a free port for another process, and opens the corresponding Arthas UI. Use "Refresh processes" to scan the process list again.
 
+Closing or normally exiting the hub stops every Arthas mount that it created while leaving the target JVM running. Existing Arthas instances reused by the hub are not stopped. If the hub terminates abnormally, its leftover mount records are cleaned up the next time the hub starts.
+
+## Stop an Arthas mount
+
+The bottom of the Web UI sidebar includes a "Stop mount" action. After confirmation, Arthas is stopped in the current target JVM and all diagnostic pages and service connections are disconnected. The target JVM itself keeps running, and the page can then be closed safely.
+
 ## Language switching
 
 The Web Console uses Chinese by default. Use the language control in the upper-right corner to switch between Chinese and English. The selection is stored in browser local storage and is restored after a refresh.

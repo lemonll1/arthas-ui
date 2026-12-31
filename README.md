@@ -6,7 +6,7 @@ Arthas UI 在保留 Arthas 原有命令、attach 能力与独立 ClassLoader 架
 
 ## 功能特性
 
-- **桌面进程中控**：自动扫描本机 Java 进程及 PID，点击即可附加目标进程并打开对应的 Arthas UI；支持复用已有 Arthas 端口，或为不同进程分配空闲端口。
+- **桌面进程中控**：自动扫描本机 Java 进程及 PID，点击即可附加目标进程并打开对应的 Arthas UI；支持复用已有 Arthas 端口，或为不同进程分配空闲端口。中控退出时会自动停止由它启动的 Arthas 挂载，避免残留。
 - **引导式学习首页**：一键执行 JVM 快速检查，展示版本、内存、线程、Class 加载和死锁摘要，并给出下一步分析入口。
 - **命令实验室**：直接输入 Arthas 命令，自动为 `version`、`jvm`、`thread`、`sysprop`、`sysenv`、`jad` 等结果生成可读视图，同时保留原始 JSON、超时控制和执行历史。
 - **完整诊断入口**：提供线程、Watch、Trace、TT、Monitor、Profiler、JAD、ClassLoader、MBean、Heap Dump、VMTool、OGNL 等页面。
@@ -34,6 +34,8 @@ java -jar arthas-ui.jar --hub
 
 中控会列出当前机器上的 Java 进程及 PID。点击“连接并打开 UI”后，程序会自动附加目标进程，并在新窗口中打开对应 Arthas UI。点击“刷新进程”可以重新扫描。
 
+关闭中控窗口或正常退出中控时，程序会自动停止所有由该中控新建的 Arthas 挂载。目标 JVM 会继续运行；复用的外部 Arthas 实例不会被停止。如果中控异常终止，下次打开中控时会自动识别并清理遗留的挂载记录。
+
 ### 直接指定 PID
 
 ```bash
@@ -41,6 +43,8 @@ java -jar arthas-ui.jar <pid>
 ```
 
 默认会启动 Web UI 并打开浏览器。常用参数：
+
+Web UI 的侧栏底部提供“停止挂载”按钮。确认后会停止当前目标 JVM 中的 Arthas 服务并断开诊断页面，但不会关闭目标 JVM。
 
 ```bash
 # 只输出地址，不自动打开浏览器
