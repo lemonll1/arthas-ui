@@ -38,7 +38,7 @@ async function copyCode() {
 </script>
 
 <template>
-  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-xl shadow-slate-300/40">
+  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-[#0b1220] shadow-xl shadow-slate-300/40">
     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-slate-900 px-3 py-2 sm:px-4">
       <div class="flex items-center gap-3 text-xs">
         <span class="rounded-md bg-sky-400/10 px-2 py-1 font-semibold tracking-wide text-sky-300 ring-1 ring-inset ring-sky-400/20">JAVA</span>
@@ -58,10 +58,10 @@ async function copyCode() {
       </button>
     </header>
 
-    <div class="max-h-[68vh] overflow-auto overscroll-contain" tabindex="0" :aria-label="t('source.code')">
-      <div class="flex w-max min-w-full">
-        <pre class="sticky left-0 z-10 shrink-0 select-none border-r border-white/10 bg-slate-950 px-3 py-4 text-right font-mono text-xs leading-6 text-slate-600" aria-hidden="true">{{ lineNumbers }}</pre>
-        <pre class="min-w-0 flex-1 px-4 py-4 font-mono text-xs leading-6 text-slate-100"><code class="hljs java-source" v-html="highlightedCode"></code></pre>
+    <div class="max-h-[68vh] overflow-auto overscroll-contain bg-[#0b1220]" tabindex="0" :aria-label="t('source.code')">
+      <div class="flex w-max min-w-full bg-[#0b1220]">
+        <pre class="sticky left-0 z-10 shrink-0 select-none border-r border-white/10 bg-[#0b1220] px-3 py-4 text-right font-mono text-[13px] leading-6 text-slate-400" aria-hidden="true">{{ lineNumbers }}</pre>
+        <pre class="min-w-0 flex-1 bg-[#0b1220] px-4 py-4 font-mono text-[13px] leading-6 text-slate-100"><code class="hljs java-source" v-html="highlightedCode"></code></pre>
       </div>
     </div>
   </section>
@@ -73,7 +73,7 @@ async function copyCode() {
   overflow: visible;
   padding: 0;
   color: #e2e8f0;
-  background: transparent;
+  background: #0b1220;
 }
 
 .java-source :deep(.hljs-comment),
