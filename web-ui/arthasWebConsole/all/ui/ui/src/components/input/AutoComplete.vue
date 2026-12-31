@@ -61,15 +61,14 @@ const blurF = (event:Event)=>{
 </script>
 
 <template>
-  <Combobox v-model="selectedItem" class="flex items-center" as="div">
-    <ComboboxLabel class="p-2">{{ label }}</ComboboxLabel>
-    <div class="relative flex-1">
+  <Combobox v-model="selectedItem" class="flex w-full min-w-0 flex-wrap items-center gap-2" as="div">
+    <ComboboxLabel class="shrink-0 px-2 py-1 text-sm font-medium sm:py-0">{{ label }}</ComboboxLabel>
+    <div class="relative min-w-0 flex-1">
       <div
         class="relative w-full cursor-default 
         overflow-hidden rounded-lg bg-white text-left border 
         focus-within:outline
         outline-2
-        min-w-[15rem]
         hover:shadow-md transition">
         <ComboboxInput class="w-full border-none py-2 pl-3 pr-10 leading-5 text-gray-900 focus-visible:outline-none" @change="changeF" @focus.prevent="optionsInit" @blur="blurF"
           :displayValue="(item) => (item as Item).name" />

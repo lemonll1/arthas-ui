@@ -37,9 +37,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
+  <div class="app-viewport flex overflow-hidden bg-slate-50 text-slate-900">
     <nav-header />
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col pt-16 lg:pt-0">
       <header class="hidden h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 lg:flex">
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold text-slate-900">
@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </header>
-      <main class="min-h-0 flex-1 overflow-auto">
+      <main class="min-h-0 min-w-0 flex-1 overflow-auto">
         <router-view />
       </main>
     </div>

@@ -76,14 +76,16 @@ const filterfn = (_: any, item: Item) => true
       <button @click.prevent="submitF({
         classItem:slotP.selectItem,
         loaderItem:slotP.selectItem
-      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">{{ t('common.submit') }}</button>
+      })" class="btn btn-primary btn-outline btn-sm w-full shrink-0 transition sm:w-auto">{{ t('common.submit') }}</button>
     </template>
-    <AutoComplete label="ClassLoader" :option-items="optionClassloders" v-slot="slotQ" v-else>
-      <slot name="others"></slot>
-      <button @click.prevent="submitF({
-        classItem:slotP.selectItem,
-        loaderItem:slotQ.selectItem,
-      })" class="btn btn-primary btn-sm btn-outline mx-2 transition">{{ t('common.submit') }}</button>
-    </AutoComplete>
+    <div v-else class="flex w-full min-w-0 flex-wrap items-center gap-2">
+      <AutoComplete label="ClassLoader" :option-items="optionClassloders" v-slot="slotQ">
+        <slot name="others"></slot>
+        <button @click.prevent="submitF({
+          classItem:slotP.selectItem,
+          loaderItem:slotQ.selectItem,
+        })" class="btn btn-primary btn-outline btn-sm w-full shrink-0 transition sm:w-auto">{{ t('common.submit') }}</button>
+      </AutoComplete>
+    </div>
   </AutoComplete>
 </template>

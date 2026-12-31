@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .app-viewport {
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
 @layer base {
   html {
     font-family:

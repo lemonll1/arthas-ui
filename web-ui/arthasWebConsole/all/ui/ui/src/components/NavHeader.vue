@@ -153,7 +153,7 @@ onMounted(refreshVersion);
 
 <template>
   <div class="contents">
-    <aside class="hidden h-screen w-64 shrink-0 flex-col bg-slate-900 text-slate-100 shadow-xl shadow-slate-900/20 lg:flex">
+    <aside class="hidden h-full w-64 shrink-0 flex-col bg-slate-900 text-slate-100 shadow-xl shadow-slate-900/20 lg:flex">
       <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
         <div class="grid h-9 w-9 place-items-center rounded-xl bg-white p-1.5">
           <img :src="pic" alt="Arthas" class="h-full w-full object-contain" />

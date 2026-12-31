@@ -19,6 +19,7 @@ import {
   type ArthasResult,
   type CommandOutcome,
 } from "@/services/arthasApi";
+import SourceCode from "@/components/show/SourceCode.vue";
 
 type ValueRow = { key: string; value: string };
 
@@ -361,12 +362,12 @@ onMounted(loadHistory);
           </div>
         </section>
 
-        <section v-else-if="jadResult" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-200 px-5 py-4">
+        <section v-else-if="jadResult" class="min-w-0 space-y-3">
+          <div class="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <h2 class="text-lg font-semibold text-slate-900">{{ t("commandLab.decompileResult") }}</h2>
             <p class="mt-1 break-all font-mono text-xs text-slate-600">{{ jadResult.location || jadResult.classInfo?.name }}</p>
           </div>
-          <pre class="max-h-[65vh] overflow-auto bg-slate-900 p-5 text-xs leading-6 text-slate-100"><code>{{ jadResult.source }}</code></pre>
+          <SourceCode :code="String(jadResult.source || '')" />
         </section>
       </template>
     </template>

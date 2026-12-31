@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import 'highlight.js/lib/common';
-import highlightjsP from "@highlightjs/vue-plugin";
 import ClassInput from '@/components/input/ClassInput.vue';
 import { useMachine } from '@xstate/vue';
 import machine from '@/machines/consoleMachine';
 import { onBeforeMount, reactive, ref } from 'vue';
 import { publicStore } from '@/stores/public';
 import CmdResMenu from '@/components/show/CmdResMenu.vue';
+import SourceCode from '@/components/show/SourceCode.vue';
 const { getCommonResEffect } = publicStore()
-const highlightjs = highlightjsP.component
 const sourceM = useMachine(machine)
 const code = ref('')
 const locationMap = reactive(new Map<string, string[]>())
@@ -42,16 +40,13 @@ onBeforeMount(() => {
 })
 </script>
 <template>
-  <div class="mb-4">
-    <ClassInput :submit-f="getSource"></ClassInput>
-  </div>
-  <div v-if="code !== ''">
-    <CmdResMenu title="classInfo" :map="locationMap"   class="mb-4"></CmdResMenu>
-    <div class="w-10/12 rounded-xl border p-4 bg-[#f6f6f6] hover:shadow-gray-400 mx-auto shadow-lg transition mb-4">
-      <highlightjs language="Java" :code="code" />
+  <div class="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
+    <div class="mb-4">
+      <ClassInput :submit-f="getSource"></ClassInput>
+    </div>
+    <div v-if="code !== ''" class="min-w-0 space-y-4">
+      <CmdResMenu title="classInfo" :map="locationMap" button-width="w-full sm:w-80"></CmdResMenu>
+      <SourceCode :code="code" />
     </div>
   </div>
 </template>
-
-<style scoped>
-</style>
